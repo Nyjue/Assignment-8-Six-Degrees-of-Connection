@@ -16,30 +16,36 @@ from collections import deque
 
 def bfs(graph, start, target):
     """
-    Find shortest path between two users using breadth-first search.
+    Breadth-first search to find shortest path between start and target.
     
     Args:
-        graph: Dictionary where graph[user_id] = list of friend IDs
+        graph: Dictionary mapping user IDs to list of friend IDs
         start: Starting user ID
         target: Target user ID
-        
-    Returns:
-        List representing shortest path from start to target,
-        or empty list if no path exists
-        
-    Example:
-        graph = {0: [1, 2], 1: [0, 3], 2: [0], 3: [1]}
-        bfs(graph, 0, 3) returns [0, 1, 3]
-    """
-    # TODO: Implement BFS
-    # Hints:
-    # - Use a queue (deque) to track nodes to visit
-    # - Track visited nodes to avoid cycles
-    # - Track parent pointers to reconstruct path
-    # - Return path from start to target as a list
     
-    pass
-
+    Returns:
+        List of user IDs representing the shortest path from start to target,
+        or empty list if no path exists
+    """
+    if start == target:
+        return [start]
+    
+    # Queue stores (current_node, path_so_far)
+    queue = deque([(start, [start])])
+    visited = {start}
+    
+    while queue:
+        current, path = queue.popleft()
+        
+        # Explore neighbors
+        for neighbor in graph.get(current, []):
+            if neighbor not in visited:
+                if neighbor == target:
+                    return path + [neighbor]
+                visited.add(neighbor)
+                queue.append((neighbor, path + [neighbor]))
+    
+    return []
 
 # ============================================================================
 # PART 2: DEPTH-FIRST SEARCH (DFS)
@@ -47,27 +53,31 @@ def bfs(graph, start, target):
 
 def dfs(graph, start):
     """
-    Find all users reachable from a starting user using depth-first search.
+    Depth-first search to find all users reachable from start.
     
     Args:
-        graph: Dictionary where graph[user_id] = list of friend IDs
+        graph: Dictionary mapping user IDs to list of friend IDs
         start: Starting user ID
-        
-    Returns:
-        Set of all user IDs reachable from start (including start itself)
-        
-    Example:
-        graph = {0: [1, 2], 1: [0, 3], 2: [0], 3: [1], 4: [5], 5: [4]}
-        dfs(graph, 0) returns {0, 1, 2, 3}
-    """
-    # TODO: Implement DFS
-    # Hints:
-    # - Use recursion or a stack to explore deeply
-    # - Track visited nodes to avoid infinite loops
-    # - Return a set of all reachable user IDs
     
-    pass
-
+    Returns:
+        Set of all user IDs reachable from start
+    """
+    visited = set()
+    # Using stack for iterative DFS to avoid recursion depth issues
+    stack = [start]
+    
+    while stack:
+        current = stack.pop()
+        
+        if current not in visited:
+            visited.add(current)
+            
+            # Add neighbors to stack (reverse order for consistency with recursion)
+            for neighbor in reversed(graph.get(current, [])):
+                if neighbor not in visited:
+                    stack.append(neighbor)
+    
+    return visited
 
 # ============================================================================
 # TESTING AND BENCHMARKING UTILITIES
